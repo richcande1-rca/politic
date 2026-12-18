@@ -174,16 +174,16 @@ details p{font-size:14px;color:#404a39}
     <div class="answer-panel">
       <div class="answer-label engraved" id="answer-label">Select your response</div>
       <div id="answers" class="answer-row" role="group" aria-labelledby="answer-label"></div>
-      <p id="answer-hint" class="answer-hint" aria-live="polite"></p>
-      <div class="note-wrap" id="note-wrap" hidden>
-        <label for="note" id="note-label">Optional notes</label>
-        <textarea id="note" rows="3" maxlength="2000" placeholder="In your own words…"></textarea>
-      </div>
     </div>
-    <div class="controls">
+    <div class="controls" id="survey-navigation">
       <button class="control" id="back">← &nbsp; Previous</button>
       <button class="control small" id="to-results" hidden>Return to field notes</button>
       <button class="control primary" id="next" disabled>Next &nbsp; →</button>
+    </div>
+    <p id="answer-hint" class="answer-hint" aria-live="polite"></p>
+    <div class="note-wrap" id="note-wrap" hidden>
+      <label for="note" id="note-label">Optional notes</label>
+      <textarea id="note" rows="3" maxlength="2000" placeholder="In your own words…"></textarea>
     </div>
   </section>
   <section id="results" class="results" hidden aria-labelledby="result-title">
@@ -327,6 +327,8 @@ function renderSurvey(moveFocus=false){
 }
 function selectAnswer(choice){
   responses[order[current]]=choice;renderSurvey(false);
+  // Keep the enabled navigation visible when the optional notes appear.
+  $("next").scrollIntoView({block:"nearest",inline:"nearest",behavior:"auto"});
 }
 function begin(){
   order=makeOrder();current=0;responses=Object.create(null);notes=Object.create(null);editing=false;closing=null;
