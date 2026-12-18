@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>The Political Mirror</title>
+<style>
+:root{
+  --olive:#424936;--olive-dark:#2c3225;--olive-deep:#20251c;--trim:#747961;
+  --ivory:#e9e4d4;--ink:#242b20;--muted:#b9bdab;--brass:#d7b574;
+  --yes:#446b58;--no:#9b594a;--depends:#846420;--unsure:#525f82;--bad:#705b71;
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:"Courier New",Courier,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#252a20;color:var(--ivory);font-family:var(--sans);line-height:1.5}
+button,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #f3d58e;outline-offset:4px}
+button:disabled{cursor:default;opacity:.42}
+[hidden]{display:none!important}
+.machine{max-width:1120px;margin:30px auto;padding:17px 20px 20px;background:var(--olive);border:1px solid #858972;border-radius:9px;box-shadow:0 0 0 5px #191e17,0 21px 50px #0005}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #777d67;padding:7px 3px 16px;position:relative}
+.brand{font-family:var(--mono);font-size:clamp(17px,2.8vw,25px);letter-spacing:.045em;font-weight:bold;line-height:1.2;margin:0}
+.model{font:12px var(--mono);color:#d1d3bf;margin-top:7px;letter-spacing:.08em}
+.status{font:12px var(--mono);white-space:nowrap;letter-spacing:.05em;display:flex;align-items:center;gap:8px}
+.lamp{width:10px;height:10px;border-radius:50%;background:#ddb877;box-shadow:0 0 0 3px #292d22,0 0 9px #d7b57455}
+.bolt{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #a6a594;background:#6c7361;position:relative;flex:none}
+.bolt:after{content:"";position:absolute;width:7px;height:1px;left:2px;top:5px;background:#303526;transform:rotate(-35deg)}
+.screw-row{display:flex;justify-content:space-between;margin:0 0 7px}
+.screw-row.bottom{margin:13px 0 0}
+.display{background:var(--ivory);color:var(--ink);border:4px solid #24291e;border-radius:5px;box-shadow:inset 0 0 0 1px #9c9b83,inset 0 2px 10px #1d231c22,0 0 0 1px #7b8068}
+.intro-display{padding:clamp(25px,6vw,72px);min-height:360px;display:flex;flex-direction:column;justify-content:center}
+.eyebrow,.engraved{font:700 12px var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.intro-display h2{font-size:clamp(30px,6vw,58px);line-height:1.08;letter-spacing:-.035em;margin:14px 0 20px;max-width:720px}
+.intro-display p{font-size:clamp(16px,2vw,19px);max-width:650px;margin:0 0 14px}
+.intro-display .fine{font:14px/1.5 var(--sans);color:#4b5143;margin-top:9px}
+.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.control{min-height:46px;padding:11px 18px;color:var(--ivory);background:#30382a;border:1px solid #9da18c;border-radius:4px;box-shadow:0 3px 0 #171d15;font-weight:650}
+.control:hover:not(:disabled){background:#4a543d}
+.control.primary{background:#dbd4bd;color:#232a20;border-color:#e9e4d4}
+.control.primary:hover:not(:disabled){background:#f3ecd8}
+.control:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #171d15}
+.control.small{min-height:39px;padding:7px 12px;font-size:13px}
+.intro-meta{font:13px var(--mono);color:#d1d4c5}
+.workbench{padding-top:18px}
+.instrument-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px;font:13px var(--mono);color:#e0e1d2}
+.counter{background:#252a1e;border:1px solid #81836b;border-radius:3px;color:#e5d6af;padding:7px 11px;letter-spacing:.14em;font-size:17px}
+.progress{height:8px;background:#292f24;border:1px solid #737b64;flex:1;max-width:300px;overflow:hidden;border-radius:2px}
+.progress>span{display:block;background:var(--brass);height:100%;width:0;transition:width .18s}
+.question-display{min-height:220px;padding:clamp(23px,4.5vw,46px);display:flex;flex-direction:column;justify-content:center}
+.question-display .eyebrow{color:#5e6652;margin:0 0 17px}
+.question-display h2{font-size:clamp(23px,3.6vw,36px);font-weight:620;line-height:1.33;letter-spacing:-.02em;margin:0;max-width:900px}
+.answer-panel{margin-top:20px}
+.answer-label{color:#d4d6c6;margin-bottom:10px}
+.answer-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.answer{position:relative;min-height:66px;border:1px solid #9a9e89;border-radius:4px;background:#30382a;box-shadow:0 4px 0 #1b2119;color:var(--ivory);font-size:16px;font-weight:650;padding:11px 8px 10px;display:flex;align-items:center;justify-content:center;gap:9px}
+.answer:hover{background:#51593f}
+.answer .light{height:9px;width:9px;border-radius:50%;background:#20261d;border:1px solid #888f76;flex:none}
+.answer[aria-pressed=true]{background:#d8d3bb;color:#21271d;border-color:#e7e0c9;box-shadow:0 2px 0 #171e15;transform:translateY(2px)}
+.answer[aria-pressed=true] .light{background:#a2752e;border-color:#77511d}
+.answer-hint{font:13px var(--sans);color:#d3d5c8;margin:15px 0 0;min-height:20px}
+.note-wrap{margin-top:15px}
+.note-wrap label{display:block;font-size:14px;margin-bottom:7px;color:#e1e1d6}
+textarea{width:100%;resize:vertical;min-height:80px;border-radius:3px;border:1px solid #929782;background:#e9e4d4;color:#242b20;padding:10px;line-height:1.4;max-height:300px}
+.results{padding-top:17px}
+.result-heading h2{font-size:clamp(25px,4vw,36px);letter-spacing:-.025em;margin:0 0 5px}
+.result-heading p{color:#d6d7ca;margin:0 0 18px;max-width:720px}
+.results-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:17px;align-items:start}
+.fingerprint-panel{padding:21px;min-width:0}
+.fingerprint-panel h3{margin:0 0 5px;font-size:21px}
+.fingerprint-panel p{font-size:13px;color:#4a5043;margin:0 0 14px}
+#fingerprint{width:100%;max-height:390px;display:block;margin:auto;max-width:350px}
+.legend{display:flex;flex-wrap:wrap;gap:9px 15px;margin-top:14px;font-size:13px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:12px;height:12px;border-radius:2px;display:inline-block}
+.download-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.ink-control{font-size:13px;font-weight:650;color:#273124;background:#f2eddf;border:1px solid #6e7865;border-radius:3px;padding:8px 10px;min-height:38px}
+.ink-control:hover{background:#fffdf6}
+.ink-control:focus-visible,summary:focus-visible{outline-color:#566746}
+.readout{padding:19px;min-width:0}
+.readout h3{margin:0 0 5px;font-size:21px}
+.readout>p{color:#4e5547;font-size:13px;margin:0 0 15px}
+.count-row{display:grid;grid-template-columns:94px 1fr 28px;gap:8px;align-items:center;font-size:14px;margin:11px 0}
+.count-track{height:13px;background:#d2d0bf;border-radius:2px;overflow:hidden}
+.count-track i{display:block;height:100%;border-radius:2px}
+.count-num{text-align:right;font-family:var(--mono);font-weight:bold}
+.band{margin-top:22px}
+.band h3{font-size:19px;margin:0 0 7px}
+.band>p{color:#d1d5c6;font-size:14px;margin:0 0 12px}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair{background:#343d2e;border:1px solid #839078;border-radius:4px;padding:14px;min-width:0}
+.pair-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.pair-head h4{font:700 13px var(--mono);letter-spacing:.035em;margin:0}
+.pair-head small{font-size:12px;color:#d4d5c7}
+.pair-answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair-side{background:#242c21;padding:12px;border:1px solid #66745e;border-radius:3px;min-width:0}
+.pair-side p{font-size:14px;margin:0 0 10px}
+.response-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:2px;color:#fff;font-size:12px;font-weight:650;white-space:nowrap}
+.note-text{display:block;font-size:13px;color:#d3d5c5;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+.scale{height:40px;display:block;width:100%;margin:0 auto 7px;color:#e0d7bc}
+.pair .reflection{font-size:13px;color:#d9dbc9;margin:10px 0 0}
+.ledger{padding:0 18px}
+.ledger-item{border-bottom:1px solid #b6b6a2;padding:15px 0}
+.ledger-item:last-child{border-bottom:0}
+.ledger-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ledger-item p{font-size:15px;line-height:1.45;margin:0 0 8px}
+.ledger-item .note-text{color:#454d40}
+.ledger-item .index{font:12px var(--mono);color:#59624e;flex:none;padding-top:3px}
+.closing{padding:20px}
+.closing p{font-size:17px;margin:0 0 15px}
+.closing .answer-row{gap:6px}
+.closing .answer{min-height:44px;font-size:13px;box-shadow:none;border-color:#687463}
+.closing .answer[aria-pressed=true]{background:#e4c982;border:1px solid #8f7137}
+.closing .note-wrap label{color:#424b39}
+details{margin-top:13px}
+summary{cursor:pointer;font-weight:650}
+details p{font-size:14px;color:#404a39}
+.footer{margin-top:15px;font:12px var(--mono);text-align:center;color:#bcc2ad;letter-spacing:.04em}
+@media(max-width:780px){
+ .machine{margin:12px 9px;padding:12px 12px 14px;box-shadow:0 0 0 2px #191e17}
+ .top{padding-bottom:13px}
+ .brand{font-size:18px;letter-spacing:.01em}
+ .model{font-size:10px}
+ .status{font-size:10px;gap:6px}
+ .results-grid,.pairs{grid-template-columns:1fr}
+ .question-display{min-height:210px}
+ .answer-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .answer-row .answer:last-child{grid-column:1/-1}
+ .answer{min-height:50px;font-size:14px}
+ .instrument-row{gap:8px;font-size:11px}
+ .counter{font-size:14px;padding:5px 8px}
+ .intro-display{min-height:350px}
+ .controls{gap:10px}
+ .control{padding:10px 14px}
+ .closing .answer-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){.machine{margin:6px 5px;padding:9px}.brand{font-size:15px}.status{font-size:9px}.pair-answers{grid-template-columns:1fr}.ledger{padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+@media print{body,.machine{background:white;color:#20251c;box-shadow:none;border:0;margin:0;padding:0}.top,.footer,.controls,.download-row,.closing,.band .reflection{display:none}.display,.pair,.pair-side{background:white;color:#20251c;border:1px solid #777;box-shadow:none}.result-heading p,.band>p,.pair-head small,.note-text{color:#333}.pair{break-inside:avoid}.results-grid{grid-template-columns:1fr 1fr}.response-badge{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main class="machine" id="machine">
+  <header class="top">
+    <div><h1 class="brand">THE POLITICAL MIRROR</h1><div class="model">V0.1 &nbsp; · &nbsp; SELF-EXAMINATION</div></div>
+    <div class="status"><span class="lamp" aria-hidden="true"></span><span id="status">READY</span></div>
+  </header>
+  <section id="intro" class="workbench" aria-labelledby="intro-title">
+    <div class="screw-row" aria-hidden="true"><i class="bolt"></i><i class="bolt"></i></div>
+    <div class="display intro-display">
+      <div class="eyebrow">Political beliefs and governance</div>
+      <h2 id="intro-title">Examine what you believe.</h2>
+      <p>Consider 33 propositions about how we govern ourselves. Choose the response that reflects your view.</p>
+      <p>Some propositions revisit the same issue from a different perspective. At the end, examine your political fingerprint and compare related answers.</p>
+      <p class="fine">No correct answers. No political labels. You draw your own conclusions. Your responses stay in this browser session; nothing is sent to a server. Every proposition is open to challenge.</p>
+    </div>
+    <div class="screw-row bottom" aria-hidden="true"><i class="bolt"></i><i class="bolt"></i></div>
+    <div class="controls"><span class="intro-meta">33 PROPOSITIONS</span><button class="control primary" id="begin">Begin examination &nbsp; →</button></div>
+  </section>
+  <section id="survey" class="workbench" hidden aria-labelledby="proposition">
+    <div class="instrument-row">
+      <span class="counter" id="counter">01 / 33</span>
+      <div class="progress" id="meter" role="progressbar" aria-label="Propositions answered" aria-valuemin="0" aria-valuemax="33" aria-valuenow="0"><span id="progress-fill"></span></div>
+      <span id="answered">0 answered</span>
+    </div>
+    <div class="screw-row" aria-hidden="true"><i class="bolt"></i><i class="bolt"></i></div>
+    <div class="display question-display">
+      <p class="eyebrow">Proposition</p>
+      <h2 id="proposition" tabindex="-1"></h2>
+    </div>
+    <div class="screw-row bottom" aria-hidden="true"><i class="bolt"></i><i class="bolt"></i></div>
+    <div class="answer-panel">
+      <div class="answer-label engraved" id="answer-label">Select your response</div>
+      <div id="answers" class="answer-row" role="group" aria-labelledby="answer-label"></div>
+      <p id="answer-hint" class="answer-hint" aria-live="polite"></p>
+      <div class="note-wrap" id="note-wrap" hidden>
+        <label for="note" id="note-label">Optional notes</label>
+        <textarea id="note" rows="3" maxlength="2000" placeholder="In your own words…"></textarea>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="control" id="back">← &nbsp; Previous</button>
+      <button class="control small" id="to-results" hidden>Return to field notes</button>
+      <button class="control primary" id="next" disabled>Next &nbsp; →</button>
+    </div>
+  </section>
+  <section id="results" class="results" hidden aria-labelledby="result-title">
+    <div class="result-heading"><h2 id="result-title" tabindex="-1">Your political fingerprint</h2><p>A record of your choices, not an ideological diagnosis. Two people may choose the same response for very different reasons.</p></div>
+    <div class="results-grid">
+      <div class="display fingerprint-panel">
+        <h3>Fingerprint</h3><p>Each colored segment represents one proposition, in a fixed order.</p>
+        <svg id="fingerprint" viewBox="0 0 330 340" role="img" aria-label="Your political fingerprint"></svg>
+        <div class="legend" id="legend"></div>
+        <div class="download-row"><button class="ink-control" id="save-image">Save fingerprint (SVG)</button><button class="ink-control" id="print">Print field notes</button></div>
+        <details><summary>What does it show?</summary><p>The pattern is based only on your selected responses. It is not a score, coordinate or proof of a unique identity. Saved fingerprints include response choices, not your written notes.</p></details>
+      </div>
+      <div class="display readout">
+        <h3>Response record</h3><p id="count-total">33 propositions answered</p>
+        <div id="counts"></div>
+        <details open><summary>How this is produced</summary><p>Each response is recorded as selected. There are no weights or ideological scores. The colored segments follow the published proposition order, regardless of the order in which you encountered them. Related items are displayed together below.</p></details>
+      </div>
+    </div>
+    <div class="band"><h3>Mirrored propositions</h3><p>Same premise, different political sympathies. Consider what your answers have in common or what made them differ.</p><div class="pairs" id="mirrors"></div></div>
+    <div class="band"><h3>Related propositions</h3><p>Different aspects of a shared issue. Read the answers together, without treating them as a score or contradiction.</p><div class="pairs" id="relations"></div></div>
+    <div class="band"><h3>Your field notes</h3><p>Every proposition and your response. Select Edit to revisit any item.</p><div id="ledger" class="display ledger"></div></div>
+    <div class="band"><h3>Closing reflection</h3><div class="display closing"><p>I'd support more government programs if I trusted the people running them.</p><div class="answer-row" id="closing-answers" role="group" aria-label="Optional closing reflection"></div><div class="note-wrap" id="closing-wrap" hidden><label for="closing-note">Optional notes</label><textarea id="closing-note" rows="3" maxlength="2000" placeholder="In your own words…"></textarea></div><p style="font-size:13px;color:#50594a;margin:12px 0 0">Optional — not part of the fingerprint.</p></div></div>
+    <div class="controls"><button class="control" id="restart">Start over</button><span class="intro-meta">NO SCORE · NO LABEL</span></div>
+  </section>
+  <footer class="footer">THE POLITICAL MIRROR &nbsp; / &nbsp; PROPOSITION SET V0.3</footer>
+</main>
+<script>
+"use strict";
+const ITEMS = [
+{id:"p01",text:"A law passed fairly should be obeyed even by people who think it's wrong."},
+{id:"p02",text:"People are sometimes right to break a law they believe is seriously unjust."},
+{id:"p03",text:"Some things should never be put to a vote, no matter how many people support them."},
+{id:"p04",text:"Citizens should be able to vote directly on proposed national laws."},
+{id:"p05",text:"Local communities should be able to make their own laws on matters the national government hasn't addressed."},
+{id:"p06",text:"Basic rights should be the same everywhere in the country, even where local communities disagree."},
+{id:"p07a",text:"During a declared emergency, a leader whose policies you support should be allowed to make laws without legislative approval."},
+{id:"p07b",text:"During a declared emergency, a leader whose policies you oppose should be allowed to make laws without legislative approval."},
+{id:"p08",text:"Institutions that have lasted for generations probably serve purposes we don't fully understand."},
+{id:"p09",text:"People who earn more should pay a larger share of their income in taxes."},
+{id:"p10",text:"There should be a limit on how much one person can inherit."},
+{id:"p11",text:"Governments should limit how much of a market any single company controls."},
+{id:"p12",text:"Political donations should be publicly traceable to their original source."},
+{id:"p13a",text:"Someone who can't work should get public help with food and shelter."},
+{id:"p13b",text:"Someone who is able to work but isn't working should still get public help with food and shelter."},
+{id:"p14",text:"People who can't afford necessary medical care should receive it at public expense."},
+{id:"p15a",text:"An employer should be allowed to dismiss an employee for supporting a lawful political cause that you support, even when it doesn't affect their work."},
+{id:"p15b",text:"An employer should be allowed to dismiss an employee for supporting a lawful political cause that you oppose, even when it doesn't affect their work."},
+{id:"p16a",text:"Police should be able to read a person's messages with a judge's approval."},
+{id:"p16b",text:"Police should be able to read a person's messages without a judge's approval, if they believe it will prevent a serious crime."},
+{id:"p17",text:"The government should be able to store everyone's messages in case they're needed later."},
+{id:"p18",text:"Adults should be required by law to wear seatbelts."},
+{id:"p19",text:"Taxes should be used to discourage unhealthy habits."},
+{id:"p20",text:"On technical decisions, governments should give greater weight to expert advice than to public opinion."},
+{id:"p21a",text:"A country has the right to decide who may move there."},
+{id:"p21b",text:"People should be able to move to another country if they can support themselves there."},
+{id:"p22",text:"Religious beliefs shouldn't be the basis for laws that apply to everyone."},
+{id:"p23a",text:"The main purpose of punishment should be preventing future crimes."},
+{id:"p23b",text:"People who commit serious crimes deserve punishment in proportion to the harm they caused."},
+{id:"p24",text:"It's acceptable for a country to use military force to defend another country from invasion, even if it hasn't been attacked itself."},
+{id:"p25",text:"It's acceptable for a country to restrict trade with another country over how it treats its own citizens."},
+{id:"p26",text:"People today should accept a lower standard of living so future generations inherit more."},
+{id:"p27",text:"Someone who can't afford a plane ticket is still free to travel."}
+];
+const OPTIONS = [
+  {id:"yes",label:"Yes",color:"#446b58"},
+  {id:"no",label:"No",color:"#9b594a"},
+  {id:"depends",label:"It depends",color:"#846420"},
+  {id:"unsure",label:"Not sure",color:"#525f82"},
+  {id:"bad",label:"Bad question",color:"#705b71"}
+];
+const MIRRORS = [
+  {title:"Emergency authority",ids:["p07a","p07b"]},
+  {title:"Political expression at work",ids:["p15a","p15b"]}
+];
+const RELATIONS = [
+  {title:"Law and civil disobedience",ids:["p01","p02"]},
+  {title:"Local authority and rights",ids:["p05","p06"]},
+  {title:"Food and shelter",ids:["p13a","p13b"]},
+  {title:"Access to private messages",ids:["p16a","p16b"]},
+  {title:"National borders",ids:["p21a","p21b"]},
+  {title:"Purposes of punishment",ids:["p23a","p23b"]},
+  {title:"Privacy and political transparency",ids:["p17","p12"]}
+];
+const $ = id => document.getElementById(id);
+const itemById = new Map(ITEMS.map(item => [item.id,item]));
+const optionById = new Map(OPTIONS.map(option => [option.id,option]));
+let order = [], current = 0, responses = Object.create(null), notes = Object.create(null), editing = false, closing = null;
+const safe = (tag,content,cls) => {
+  const el = document.createElement(tag); if(content !== undefined) el.textContent = content; if(cls) el.className = cls; return el;
+};
+function shuffle(arr,rng=Math.random){
+  const out=arr.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;
+}
+function makeOrder(rng=Math.random){
+  const blocks=ITEMS.filter(x=>x.id!=="p16b").map(x=>x.id==="p16a"?["p16a","p16b"]:[x.id]);
+  const valid = ids => MIRRORS.every(pair=>Math.abs(ids.indexOf(pair.ids[0])-ids.indexOf(pair.ids[1]))>=10);
+  for(let attempt=0;attempt<250;attempt++){
+    const ids=shuffle(blocks,rng).reduce((all,b)=>all.concat(b),[]);
+    if(valid(ids))return ids;
+  }
+  // Guaranteed fallback with the remaining blocks randomized.
+  const excluded=new Set(MIRRORS.flatMap(p=>p.ids));
+  const remaining=shuffle(blocks.filter(b=>!excluded.has(b[0])),rng).reduce((all,b)=>all.concat(b),[]);
+  return ["p07a","p15a",...remaining,"p07b","p15b"];
+}
+function show(screen,focusId){
+  ["intro","survey","results"].forEach(id=>$(id).hidden=id!==screen);
+  $("status").textContent=screen==="intro"?"READY":screen==="survey"?"ACTIVE":"COMPLETE";
+  if(focusId) $(focusId).focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function makeButtons(root,handler){
+  OPTIONS.forEach(option=>{
+    const b=safe("button",undefined,"answer"); b.type="button"; b.dataset.choice=option.id;
+    b.setAttribute("aria-pressed","false");
+    const light=safe("span",undefined,"light");light.setAttribute("aria-hidden","true");
+    b.append(light,safe("span",option.label));b.addEventListener("click",()=>handler(option.id));root.append(b);
+  });
+}
+function setPressed(root,choice){
+  root.querySelectorAll("button[data-choice]").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.dataset.choice===choice)));
+}
+function renderSurvey(moveFocus=false){
+  const id=order[current], item=itemById.get(id), choice=responses[id];
+  $("proposition").textContent=item.text;
+  $("counter").textContent=String(current+1).padStart(2,"0")+" / "+ITEMS.length;
+  const completed=Object.keys(responses).length;
+  $("answered").textContent=completed+" answered";
+  $("meter").setAttribute("aria-valuenow",String(completed));
+  $("progress-fill").style.width=(100*completed/ITEMS.length)+"%";
+  setPressed($("answers"),choice);
+  $("note-wrap").hidden=!choice;
+  $("note-label").textContent=choice==="depends"?"On what? (optional)":choice==="bad"?"What's wrong with it? (optional)":"Notes (optional)";
+  $("note").value=notes[id]||"";
+  $("answer-hint").textContent=choice ? "Selected: "+optionById.get(choice).label : "Choose one response. You can change it later.";
+  $("back").disabled=current===0;
+  $("next").disabled=!choice;
+  $("next").textContent=current===order.length-1?"View results →":"Next →";
+  $("to-results").hidden=!editing;
+  if(moveFocus) $("proposition").focus({preventScroll:true});
+}
+function selectAnswer(choice){
+  responses[order[current]]=choice;renderSurvey(false);
+}
+function begin(){
+  order=makeOrder();current=0;responses=Object.create(null);notes=Object.create(null);editing=false;closing=null;
+  setPressed($("closing-answers"),null);$("closing-wrap").hidden=true;$("closing-note").value="";
+  show("survey");renderSurvey(true);
+}
+function badge(id){
+  const option=optionById.get(responses[id]);
+  const b=safe("span",option?option.label:"Unanswered","response-badge");
+  b.style.backgroundColor=option?option.color:"#60645c";return b;
+}
+function addNote(parent,id){
+  if(notes[id]&&notes[id].trim()) parent.append(safe("span",notes[id],"note-text"));
+}
+const NS="http://www.w3.org/2000/svg";
+function svgEl(tag,attrs){
+  const el=document.createElementNS(NS,tag); Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,String(v)));return el;
+}
+function fingerprint(svg,includeBackground=false){
+  svg.replaceChildren();
+  svg.setAttribute("xmlns",NS);svg.setAttribute("viewBox","0 0 330 340");
+  if(includeBackground)svg.append(svgEl("rect",{x:0,y:0,width:330,height:340,rx:12,fill:"#e9e4d4"}));
+  const title=svgEl("title");title.textContent="Political fingerprint – 33 response segments in proposition order";svg.append(title);
+  // Nested ridges, divided into fixed segments. Colors encode only the selected response.
+  const ridges=[
+    ["M 25 248 C 15 183 13 116 45 74 C 80 23 130 11 165 14 C 243 16 306 75 306 151 L 307 253",7],
+    ["M 45 280 L 40 176 C 40 86 94 39 164 39 C 230 39 282 91 282 155 L 283 282",6],
+    ["M 65 302 L 63 173 C 63 104 104 65 164 65 C 221 65 258 109 258 160 L 259 304",5],
+    ["M 88 319 L 87 173 C 87 118 122 90 164 90 C 206 90 234 121 234 166 L 235 320",5],
+    ["M 112 325 L 112 175 C 112 137 132 115 164 115 C 194 115 209 139 209 171 L 210 325",4],
+    ["M 136 325 L 136 174 C 136 153 147 140 164 140 C 179 140 185 153 185 171 L 185 326",4],
+    ["M 161 165 C 163 163 164 165 164 180 L 164 326",2]
+  ];
+  let i=0;
+  ridges.forEach(([d,num])=>{
+    const guide=svgEl("path",{d,fill:"none",stroke:"#d2cebc","stroke-width":12,"stroke-linecap":"round"});svg.append(guide);
+    for(let j=0;j<num;j++,i++){
+      const item=ITEMS[i], option=optionById.get(responses[item.id]);
+      const len=100/num;const gap=1.8;
+      const segment=svgEl("path",{d,fill:"none",stroke:option?option.color:"#b6b3a3","stroke-width":12,"stroke-linecap":"round",pathLength:100,"stroke-dasharray":(len-gap)+" 105","stroke-dashoffset":-(j*len+gap/2)});
+      const tip=svgEl("title");tip.textContent=(i+1)+". "+item.text+" — "+(option?option.label:"Unanswered");segment.append(tip);svg.append(segment);
+    }
+  });
+}
+function scale(same){
+  const s=svgEl("svg",{viewBox:"0 0 180 40",class:"scale","aria-hidden":"true"});
+  const base=svgEl("path",{d:"M90 8 V34 M76 35 H104",stroke:"currentColor","stroke-width":2,fill:"none"});s.append(base);
+  const group=svgEl("g",{transform:same?"":"rotate(9 90 12)"});
+  group.append(svgEl("path",{d:"M30 12 H150 M30 12 L19 28 H41 Z M150 12 L139 28 H161 Z",stroke:"currentColor","stroke-width":1.4,fill:"none","stroke-linejoin":"round"}));s.append(group);return s;
+}
+function pairCard(pair,mirror){
+  const card=safe("article",undefined,"pair"),head=safe("div",undefined,"pair-head");
+  head.append(safe("h4",pair.title));
+  if(mirror){const same=responses[pair.ids[0]]===responses[pair.ids[1]];head.append(safe("small",same?"Same selection":"Different selections"));card.append(head,scale(same));}
+  else card.append(head);
+  const sides=safe("div",undefined,"pair-answers");
+  pair.ids.forEach(id=>{const side=safe("div",undefined,"pair-side");side.append(safe("p",itemById.get(id).text),badge(id));addNote(side,id);sides.append(side);});
+  card.append(sides);if(mirror&&responses[pair.ids[0]]!==responses[pair.ids[1]])card.append(safe("p","What made these different?","reflection"));
+  return card;
+}
+function renderResults(){
+  const fp=$("fingerprint");fingerprint(fp);
+  const tally=Object.fromEntries(OPTIONS.map(o=>[o.id,0]));Object.values(responses).forEach(id=>tally[id]++);
+  $("count-total").textContent=Object.keys(responses).length+" propositions answered";
+  $("legend").replaceChildren();$("counts").replaceChildren();
+  OPTIONS.forEach(o=>{
+    const text=safe("span");const swatch=safe("i",undefined,"swatch");swatch.style.backgroundColor=o.color;text.append(swatch,document.createTextNode(o.label));$("legend").append(text);
+    const row=safe("div",undefined,"count-row"),track=safe("div",undefined,"count-track"),bar=safe("i");
+    bar.style.width=(100*tally[o.id]/ITEMS.length)+"%";bar.style.backgroundColor=o.color;track.append(bar);
+    row.append(safe("span",o.label),track,safe("span",String(tally[o.id]),"count-num"));$("counts").append(row);
+  });
+  $("mirrors").replaceChildren(...MIRRORS.map(p=>pairCard(p,true)));
+  $("relations").replaceChildren(...RELATIONS.map(p=>pairCard(p,false)));
+  $("ledger").replaceChildren(...ITEMS.map((item,i)=>{
+    const record=safe("article",undefined,"ledger-item"),row=safe("div",undefined,"ledger-row"),body=safe("div");
+    body.append(safe("p",item.text),badge(item.id));addNote(body,item.id);
+    const edit=safe("button","Edit","ink-control");edit.type="button";edit.setAttribute("aria-label","Edit proposition "+(i+1));edit.addEventListener("click",()=>{current=order.indexOf(item.id);editing=true;show("survey");renderSurvey(true);});
+    row.append(safe("span",String(i+1).padStart(2,"0"),"index"),body,edit);record.append(row);return record;
+  }));
+  editing=false;show("results","result-title");
+}
+function downloadFingerprint(){
+  const svg=svgEl("svg");fingerprint(svg,true);
+  svg.setAttribute("viewBox","0 0 330 430");svg.setAttribute("width","660");svg.setAttribute("height","860");
+  svg.prepend(svgEl("rect",{x:0,y:0,width:330,height:430,fill:"#e9e4d4"}));
+  const label=svgEl("text",{x:165,y:360,"font-family":"monospace","font-size":13,"text-anchor":"middle",fill:"#242b20","font-weight":"bold"});
+  label.textContent="THE POLITICAL MIRROR";svg.append(label);
+  OPTIONS.forEach((o,i)=>{
+    const positions=[[24,381],[115,381],[200,381],[24,404],[140,404]], [x,y]=positions[i];
+    svg.append(svgEl("rect",{x,y:y-10,width:12,height:12,rx:2,fill:o.color}));
+    const text=svgEl("text",{x:x+17,y,"font-family":"sans-serif","font-size":11,fill:"#242b20"});text.textContent=o.label;svg.append(text);
+  });
+  // A saved fingerprint is a standalone SVG without proposition tooltips / notes.
+  svg.querySelectorAll("path title").forEach(t=>t.remove());
+  const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=safe("a");a.href=url;a.download="political-fingerprint.svg";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+makeButtons($("answers"),selectAnswer);
+makeButtons($("closing-answers"),choice=>{
+  closing=choice;setPressed($("closing-answers"),closing);$("closing-wrap").hidden=false;
+});
+$("begin").addEventListener("click",begin);
+$("note").addEventListener("input",()=>{notes[order[current]]=$("note").value;});
+$("back").addEventListener("click",()=>{if(current>0){current--;renderSurvey(true);}});
+$("next").addEventListener("click",()=>{
+  if(!responses[order[current]])return;
+  if(current<order.length-1){current++;renderSurvey(true);}
+  else if(Object.keys(responses).length===ITEMS.length)renderResults();
+});
+$("to-results").addEventListener("click",renderResults);
+$("save-image").addEventListener("click",downloadFingerprint);
+$("print").addEventListener("click",()=>window.print());
+$("restart").addEventListener("click",()=>{if(confirm("Start over and clear these responses?")){order=[];responses=Object.create(null);notes=Object.create(null);editing=false;closing=null;show("intro","begin");}});
+</script>
+</body>
+</html>
