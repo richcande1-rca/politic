@@ -166,6 +166,15 @@ details p{font-size:14px;color:#404a39}
 .profile-summary{margin:4px 0 10px;padding-left:20px;color:#2d372a}
 .profile-summary li{margin:4px 0}
 .gauge{display:block;width:100%;max-width:300px;margin:6px auto 2px}
+.needle{transform-box:view-box;transform-origin:120px 118px;transition:transform .9s cubic-bezier(.3,1.35,.5,1)}
+.live-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.live-row button{font-size:11px;padding:3px 7px;border-radius:2px;border:1px solid #8d927c;background:#f2eddf;color:#273124;min-height:28px}
+.live-row button[aria-pressed=true]{background:#424936;color:#e9e4d4;border-color:#242b20}
+.live-hint{font-size:13px;color:#525b4b;margin:4px 0 0}
+.mini-gauges{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.mini{text-align:center;font:10px var(--mono);color:#d1d4c5;letter-spacing:.03em;text-transform:uppercase;line-height:1.2;min-width:0}
+.mini svg{display:block;width:100%;max-width:64px;margin:0 auto 2px}
+.mini-note{grid-column:1/-1;text-align:right;font:11px var(--mono);color:#b9bdab}
 .gauge-poles{display:flex;justify-content:space-between;gap:10px;font:12px var(--mono);color:#3f4a38;max-width:300px;margin:0 auto 8px;text-transform:uppercase;letter-spacing:.03em}
 .gauge-poles span:last-child{text-align:right}
 .evidence-dir{display:block;font-size:12px;color:#5a6352;margin-top:4px}
@@ -199,6 +208,7 @@ details p{font-size:14px;color:#404a39}
       <div class="progress" id="meter" role="progressbar" aria-label="Propositions answered" aria-valuemin="0" aria-valuemax="39" aria-valuenow="0"><span id="progress-fill"></span></div>
       <span id="answered">0 answered</span>
     </div>
+    <div class="mini-gauges" id="mini-gauges" aria-hidden="true"></div>
     <div class="screw-row" aria-hidden="true"><i class="bolt"></i><i class="bolt"></i></div>
     <div class="display question-display">
       <p class="eyebrow">Proposition</p>
@@ -230,6 +240,7 @@ details p{font-size:14px;color:#404a39}
         <p class="profile-method" id="profile-coverage"></p>
         <details><summary>How the gauges are calculated</summary><p>Thirty of the propositions feed six gauges. Each gauge has statements written in both directions, so agreeing with everything does not push a needle either way. A Yes moves the needle one step toward the side that statement favors; a No moves it one step the other way. The needle shows the average. "It depends" does not move the needle; it widens the shaded band, because a conditional answer makes the reading less certain. "Not sure" and "Bad question" are left out and counted. A gauge with fewer than three Yes or No answers is not read. The remaining propositions are not scored: the mirrored pairs measure consistency, not position, and the others appear in your field notes. Tap "Which answers moved this?" under any gauge to see the exact basis. This is not a validated psychological or political scale.</p></details>
       </div>
+      <p class="live-hint">Change any answer under "Which answers moved this?" and the gauge moves with it.</p>
       <div class="profile-grid" id="profile-areas"></div>
       <div class="profile-mirrors" id="profile-mirrors"></div>
     </section>
@@ -301,12 +312,12 @@ const ITEMS = [
 {id:"u5",text:"On technical decisions, governments should give greater weight to expert advice than to public opinion."}
 ];
 const GAUGES = [
-  {id:"A",title:"Personal choice",left:"Personal choice",right:"Shared rules"},
-  {id:"B",title:"Economy",left:"Market outcomes",right:"Public redistribution"},
-  {id:"C",title:"Government authority",left:"Limited authority",right:"Strong authority"},
-  {id:"D",title:"Change",left:"Preserve and adapt",right:"Rebuild and redesign"},
-  {id:"E",title:"Who decides",left:"Local decisions",right:"National standards"},
-  {id:"F",title:"Beyond our borders",left:"National focus",right:"International engagement"}
+  {id:"A",title:"Personal choice",short:"Choice",left:"Personal choice",right:"Shared rules"},
+  {id:"B",title:"Economy",short:"Economy",left:"Market outcomes",right:"Public redistribution"},
+  {id:"C",title:"Government authority",short:"Authority",left:"Limited authority",right:"Strong authority"},
+  {id:"D",title:"Change",short:"Change",left:"Preserve and adapt",right:"Rebuild and redesign"},
+  {id:"E",title:"Who decides",short:"Who decides",left:"Local decisions",right:"National standards"},
+  {id:"F",title:"Beyond our borders",short:"Borders",left:"National focus",right:"International engagement"}
 ];
 const OPTIONS = [
   {id:"yes",label:"Yes",color:"#3d6a8a"},
@@ -374,6 +385,7 @@ function renderSurvey(moveFocus=false){
   $("answered").textContent=completed+" answered";
   $("meter").setAttribute("aria-valuenow",String(completed));
   $("progress-fill").style.width=(100*completed/ITEMS.length)+"%";
+  updateMiniGauges();
   setPressed($("answers"),choice);
   $("note-wrap").hidden=!choice;
   $("note-label").textContent=choice==="depends"?"On what? (optional)":choice==="bad"?"What's wrong with it? (optional)":"Notes (optional)";
@@ -410,7 +422,7 @@ const NS="http://www.w3.org/2000/svg";
 function svgEl(tag,attrs){
   const el=document.createElementNS(NS,tag); Object.entries(attrs||{}).forEach(([k,v])=>el.setAttribute(k,String(v)));return el;
 }
-function fingerprint(svg,includeBackground=false){
+function fingerprint(svg,includeBackground=false,animate=true){
   svg.replaceChildren();
   svg.setAttribute("xmlns",NS);svg.setAttribute("viewBox","0 0 330 340");
   if(includeBackground)svg.append(svgEl("rect",{x:0,y:0,width:330,height:340,rx:12,fill:"#e9e4d4"}));
@@ -432,7 +444,7 @@ function fingerprint(svg,includeBackground=false){
       const item=ITEMS[i], option=optionById.get(responses[item.id]);
       const len=100/num;const gap=1.8;
       const segment=svgEl("path",{d,fill:"none",stroke:option?option.color:"#b6b3a3","stroke-width":12,"stroke-linecap":"round",pathLength:100,"stroke-dasharray":(len-gap)+" 105","stroke-dashoffset":-(j*len+gap/2)});
-      const tip=svgEl("title");tip.textContent=(i+1)+". "+item.text+" — "+(option?option.label:"Unanswered");segment.append(tip);if(!includeBackground){segment.setAttribute("class","seg");segment.style.animationDelay=(i*55)+"ms";}svg.append(segment);
+      const tip=svgEl("title");tip.textContent=(i+1)+". "+item.text+" — "+(option?option.label:"Unanswered");segment.append(tip);if(!includeBackground&&animate){segment.setAttribute("class","seg");segment.style.animationDelay=(i*55)+"ms";}svg.append(segment);
     }
   });
 }
@@ -477,50 +489,63 @@ function gaugeReading(r){
   if(a<0.6)return "Leans toward "+side+".";
   return "Strongly favors "+side+".";
 }
-function gaugeSvg(r){
-  const s=svgEl("svg",{viewBox:"0 0 240 132",class:"gauge",role:"img","aria-label":r.g.title+": "+gaugeReading(r)});
-  const cx=120,cy=118,R=96;
-  const pt=(v,rad)=>{const t=Math.PI*(1-(v+1)/2);return [cx+rad*Math.cos(t),cy-rad*Math.sin(t)];};
-  const arc=(v1,v2,rad)=>{const [x1,y1]=pt(v1,rad),[x2,y2]=pt(v2,rad);return "M"+x1.toFixed(1)+" "+y1.toFixed(1)+" A"+rad+" "+rad+" 0 0 1 "+x2.toFixed(1)+" "+y2.toFixed(1);};
-  s.append(svgEl("path",{d:arc(-1,1,R),fill:"none",stroke:"#c9c6b2","stroke-width":14}));
-  for(let k=-10;k<=10;k++){const v=k/10,[x1,y1]=pt(v,R+10),[x2,y2]=pt(v,R+(k%5?15:19));s.append(svgEl("line",{x1,y1,x2,y2,stroke:"#5d6652","stroke-width":k%5?1:2}));}
-  if(r.readable){
-    if(r.band>0){const lo=Math.max(-1,r.value-r.band),hi=Math.min(1,r.value+r.band);if(hi>lo)s.append(svgEl("path",{d:arc(lo,hi,R),fill:"none",stroke:"#d7b574","stroke-width":14,opacity:.85}));}
-    const [nx,ny]=pt(r.value,R-8);
-    s.append(svgEl("line",{x1:cx,y1:cy,x2:nx,y2:ny,stroke:"#242b20","stroke-width":3,"stroke-linecap":"round",class:"needle"}));
-  }else{
-    const t=svgEl("text",{x:cx,y:cy-34,"text-anchor":"middle","font-family":"monospace","font-size":12,fill:"#5d6652"});t.textContent="NOT ENOUGH TO READ";s.append(t);
-  }
-  s.append(svgEl("circle",{cx,cy,r:7,fill:"#424936",stroke:"#242b20","stroke-width":1.5}));
-  return s;
+const ARC_MINI=Math.PI*26;
+function buildMiniGauges(){
+  $("mini-gauges").replaceChildren(...GAUGES.map(g=>{
+    const box=safe("div",undefined,"mini"),sv=svgEl("svg",{viewBox:"0 0 64 38"});
+    sv.append(svgEl("path",{d:"M6 34 A26 26 0 0 1 58 34",fill:"none",stroke:"#2c3225","stroke-width":6,"stroke-linecap":"round"}));
+    const fill=svgEl("path",{d:"M6 34 A26 26 0 0 1 58 34",fill:"none",stroke:"#d7b574","stroke-width":6,"stroke-linecap":"round","stroke-dasharray":"0 200","data-g":g.id});
+    sv.append(fill);box.append(sv,document.createTextNode(g.short));return box;
+  }),safe("div","Gauges fill as you answer · readings appear at the end","mini-note"));
 }
-function renderProfile(){
+function updateMiniGauges(){
+  GAUGES.forEach(g=>{
+    const items=ITEMS.filter(x=>x.g===g.id),done=items.filter(x=>responses[x.id]).length;
+    const el=$("mini-gauges").querySelector('path[data-g="'+g.id+'"]');
+    if(el)el.setAttribute("stroke-dasharray",(done?(ARC_MINI*done/items.length).toFixed(1):"0")+" 200");
+  });
+}
+const GC={cx:120,cy:118,R:96};
+function gpt(v,rad){const t=Math.PI*(1-(v+1)/2);return [GC.cx+rad*Math.cos(t),GC.cy-rad*Math.sin(t)];}
+function garc(v1,v2,rad){const [x1,y1]=gpt(v1,rad),[x2,y2]=gpt(v2,rad);return "M"+x1.toFixed(1)+" "+y1.toFixed(1)+" A"+rad+" "+rad+" 0 0 1 "+x2.toFixed(1)+" "+y2.toFixed(1);}
+function buildGauge(g){
+  const s=svgEl("svg",{viewBox:"0 0 240 132",class:"gauge",role:"img"});
+  const {cx,cy,R}=GC;
+  s.append(svgEl("path",{d:garc(-1,1,R),fill:"none",stroke:"#c9c6b2","stroke-width":14}));
+  const band=svgEl("path",{d:"",fill:"none",stroke:"#d7b574","stroke-width":14,opacity:.85});s.append(band);
+  for(let k=-10;k<=10;k++){const v=k/10,[x1,y1]=gpt(v,R+10),[x2,y2]=gpt(v,R+(k%5?15:19));s.append(svgEl("line",{x1,y1,x2,y2,stroke:"#5d6652","stroke-width":k%5?1:2}));}
+  const msg=svgEl("text",{x:cx,y:cy-34,"text-anchor":"middle","font-family":"monospace","font-size":12,fill:"#5d6652"});msg.textContent="NOT ENOUGH TO READ";s.append(msg);
+  const needle=svgEl("line",{x1:cx,y1:cy,x2:cx,y2:cy-(R-8),stroke:"#242b20","stroke-width":3,"stroke-linecap":"round",class:"needle"});
+  needle.style.transform="rotate(-90deg)";s.append(needle);
+  s.append(svgEl("circle",{cx,cy,r:7,fill:"#424936",stroke:"#242b20","stroke-width":1.5}));
+  return {svg:s,band,needle,msg};
+}
+function setGauge(parts,r){
+  parts.svg.setAttribute("aria-label",r.g.title+": "+gaugeReading(r));
+  parts.msg.style.display=r.readable?"none":"";
+  parts.needle.style.display=r.readable?"":"none";
+  if(r.readable){
+    parts.needle.style.transform="rotate("+(r.value*90).toFixed(1)+"deg)";
+    const lo=Math.max(-1,r.value-r.band),hi=Math.min(1,r.value+r.band);
+    parts.band.setAttribute("d",r.band>0&&hi>lo?garc(lo,hi,GC.R):"");
+  }else{parts.band.setAttribute("d","");parts.needle.style.transform="rotate(-90deg)";}
+}
+let gaugeUI=[];
+function gaugeNotes(r){
+  const notes=["Based on "+r.definite+" of "+r.items.length+" statements."];
+  if(r.readable&&r.tally.depends>=2)notes.push("Several of your answers were conditional, so this reading is approximate.");
+  const other=[["depends","conditional"],["unsure","unsure"],["bad","challenged"]].filter(([k])=>r.tally[k]).map(([k,l])=>r.tally[k]+" "+l);
+  if(other.length)notes.push("Not scored: "+other.join(" · ")+".");
+  return notes.join(" ");
+}
+function updateProfile(){
   const results=GAUGES.map(g=>scoreGauge(g,responses));
+  results.forEach((r,i)=>{const ui=gaugeUI[i];setGauge(ui.parts,r);ui.reading.textContent=gaugeReading(r);ui.notes.textContent=gaugeNotes(r);});
   const count=Object.fromEntries(OPTIONS.map(o=>[o.id,0]));
   ITEMS.forEach(item=>{if(Object.hasOwnProperty.call(count,responses[item.id]))count[responses[item.id]]++;});
-  const summary=$("profile-summary");
   const readable=results.filter(r=>r.readable).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
-  summary.replaceChildren(...(readable.length?readable.map(r=>safe("li",r.g.title+": "+gaugeReading(r))):[safe("li","Your answers were mostly conditional, unsure or challenged, so no gauge has enough to read. That is part of the record too.")]));
+  $("profile-summary").replaceChildren(...(readable.length?readable.map(r=>safe("li",r.g.title+": "+gaugeReading(r))):[safe("li","Your answers were mostly conditional, unsure or challenged, so no gauge has enough to read. That is part of the record too.")]));
   $("profile-coverage").textContent=(count.yes+count.no)+" Yes or No · "+count.depends+" conditional · "+count.unsure+" unsure · "+count.bad+" challenged.";
-  $("profile-areas").replaceChildren(...results.map(r=>{
-    const area=safe("article",undefined,"profile-area");
-    area.append(safe("h4",r.g.title),gaugeSvg(r));
-    const poles=safe("div",undefined,"gauge-poles");poles.append(safe("span",r.g.left),safe("span",r.g.right));area.append(poles);
-    area.append(safe("p",gaugeReading(r),"profile-reading"));
-    const notes=["Based on "+r.definite+" of "+r.items.length+" statements."];
-    if(r.readable&&r.tally.depends>=2)notes.push("Several of your answers were conditional, so this reading is approximate.");
-    const other=[["depends","conditional"],["unsure","unsure"],["bad","challenged"]].filter(([k])=>r.tally[k]).map(([k,l])=>r.tally[k]+" "+l);
-    if(other.length)notes.push("Not scored: "+other.join(" · ")+".");
-    area.append(safe("p",notes.join(" "),"profile-uncertain"));
-    const details=safe("details");details.append(safe("summary","Which answers moved this?"));
-    const list=safe("ul",undefined,"profile-evidence");
-    r.items.forEach(x=>{
-      const li=safe("li");li.append(safe("div",x.text),badge(x.id));
-      li.append(safe("span","Yes moves toward "+(x.dir>0?r.g.right:r.g.left).toLowerCase()+"; No moves toward "+(x.dir>0?r.g.left:r.g.right).toLowerCase()+".","evidence-dir"));
-      list.append(li);
-    });
-    details.append(list);area.append(details);return area;
-  }));
   const mirrors=$("profile-mirrors");mirrors.replaceChildren(safe("h4","Political viewpoint and your answers"));
   MIRRORS.forEach(pair=>{
     const [a,b]=pair.ids.map(id=>optionById.get(responses[id])?.label||"Unanswered");
@@ -532,9 +557,45 @@ function renderProfile(){
     mirrors.append(safe("p",pair.title+": "+a+" / "+b+". "+interpretation));
   });
 }
+function liveSet(id,choice){
+  responses[id]=choice;
+  updateProfile();renderRecord(false);
+}
+function renderProfile(){
+  gaugeUI=GAUGES.map(g=>{
+    const r=scoreGauge(g,responses),area=safe("article",undefined,"profile-area");
+    const parts=buildGauge(g);
+    area.append(safe("h4",g.title),parts.svg);
+    const poles=safe("div",undefined,"gauge-poles");poles.append(safe("span",g.left),safe("span",g.right));area.append(poles);
+    const reading=safe("p","","profile-reading"),notes=safe("p","","profile-uncertain");area.append(reading,notes);
+    const details=safe("details");details.append(safe("summary","Which answers moved this?"));
+    const list=safe("ul",undefined,"profile-evidence");
+    r.items.forEach(x=>{
+      const li=safe("li");li.append(safe("div",x.text));
+      const row=safe("div",undefined,"live-row");row.setAttribute("role","group");row.setAttribute("aria-label","Change your answer");
+      OPTIONS.forEach(o=>{
+        const b=safe("button",o.label);b.type="button";b.setAttribute("aria-pressed",String(responses[x.id]===o.id));
+        b.addEventListener("click",()=>{row.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z===b)));liveSet(x.id,o.id);});
+        row.append(b);
+      });
+      li.append(row);
+      li.append(safe("span","Yes moves toward "+(x.dir>0?g.right:g.left).toLowerCase()+"; No moves toward "+(x.dir>0?g.left:g.right).toLowerCase()+".","evidence-dir"));
+      list.append(li);
+    });
+    details.append(list);area.append(details);
+    return {area,parts,reading,notes};
+  });
+  $("profile-areas").replaceChildren(...gaugeUI.map(u=>u.area));
+  // Needles rest at the left stop, then swing to their readings once visible.
+  requestAnimationFrame(()=>requestAnimationFrame(updateProfile));
+  updateProfile();gaugeUI.forEach(u=>{if(u.parts.needle.style.display!=="none")u.parts.needle.style.transform="rotate(-90deg)";});
+}
 function renderResults(){
-  renderProfile();
-  const fp=$("fingerprint");fingerprint(fp);
+  renderProfile();renderRecord(true);
+  editing=false;show("results","result-title");
+}
+function renderRecord(animate){
+  const fp=$("fingerprint");fingerprint(fp,false,animate);
   const tally=Object.fromEntries(OPTIONS.map(o=>[o.id,0]));Object.values(responses).forEach(id=>tally[id]++);
   $("count-total").textContent=Object.keys(responses).length+" propositions answered";
   $("legend").replaceChildren();$("counts").replaceChildren();
@@ -552,7 +613,6 @@ function renderResults(){
     const edit=safe("button","Edit","ink-control");edit.type="button";edit.setAttribute("aria-label","Edit proposition "+(i+1));edit.addEventListener("click",()=>{current=order.indexOf(item.id);editing=true;show("survey");renderSurvey(true);});
     row.append(safe("span",String(i+1).padStart(2,"0"),"index"),body,edit);record.append(row);return record;
   }));
-  editing=false;show("results","result-title");
 }
 function downloadFingerprint(){
   const svg=svgEl("svg");fingerprint(svg,true);
@@ -570,6 +630,7 @@ function downloadFingerprint(){
   const blob=new Blob([new XMLSerializer().serializeToString(svg)],{type:"image/svg+xml;charset=utf-8"});
   const url=URL.createObjectURL(blob),a=safe("a");a.href=url;a.download="political-fingerprint.svg";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
+buildMiniGauges();
 makeButtons($("answers"),selectAnswer);
 makeButtons($("closing-answers"),choice=>{
   closing=choice;setPressed($("closing-answers"),closing);$("closing-wrap").hidden=false;
