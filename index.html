@@ -344,7 +344,7 @@ textarea{border:2px solid #252d21;box-shadow:0 0 0 1px #7c826c;border-radius:2px
 <body>
 <main class="machine" id="machine">
   <header class="top">
-    <div><h1 class="brand">THE POLITICAL MIRROR</h1><div class="model">V0.5 &nbsp; · &nbsp; SELF-EXAMINATION</div></div>
+    <div><h1 class="brand">THE POLITICAL MIRROR</h1><div class="model">V0.5.1 &nbsp; · &nbsp; SELF-EXAMINATION</div></div>
     <div class="status"><span class="lamp" aria-hidden="true"></span><span id="status">READY</span></div>
   </header>
   <section id="intro" class="workbench" aria-labelledby="intro-title">
@@ -399,7 +399,7 @@ textarea{border:2px solid #252d21;box-shadow:0 0 0 1px #7c826c;border-radius:2px
           <div class="coordinate-line"><span>ECONOMY · X</span><strong id="coord-x">—</strong><p id="coord-x-reading"></p><small id="coord-x-coverage"></small></div>
           <div class="coordinate-line"><span>GOVERNANCE · Y</span><strong id="coord-y">—</strong><p id="coord-y-reading"></p><small id="coord-y-coverage"></small></div>
           <p id="coord-status" class="coordinate-status"></p>
-          <details><summary>How coordinates are calculated</summary><p>X uses the 10 Economy items; Y combines all 8 Authority and 4 Personal choice items with equal weight per item. Negative X = market-directed; positive X = publicly directed. Negative Y = limited authority; positive Y = extensive authority. Each Yes contributes the item's direction (+1 or −1); No contributes its opposite. Score = 10 × sum of these contributions ÷ number of Yes/No replies. At least half the axis items and at least three must have Yes/No replies; Y also needs at least three from each of its gauges. The shaded rectangle is the range of possible scores if every other response were replaced with Yes or No: 10 × (sum ± unresolved count) ÷ total items. It is not a statistical confidence interval. Other responses never become neutral votes. Exact item directions are listed under the gauges. This is a descriptive, unvalidated instrument.</p></details>
+          <details><summary>How coordinates are calculated</summary><p>X uses the 10 Economy items; Y combines all 8 Authority and 4 Personal choice items with equal weight per item. Negative X = market-directed; positive X = publicly directed. Negative Y = limited authority; positive Y = extensive authority. Each Yes contributes the item's direction (+1 or −1); No contributes its opposite. Score = 10 × sum of these contributions ÷ number of Yes/No replies. At least half the axis items must have Yes/No replies: 5 of 10 for Economy and 6 of 12 for Governance, regardless of the distribution between Authority and Personal choice. The shaded rectangle is the range of possible scores if every other response were replaced with Yes or No: 10 × (sum ± unresolved count) ÷ total items. It is not a statistical confidence interval. Other responses never become neutral votes. Exact item directions are listed under the gauges. This is a descriptive, unvalidated instrument.</p></details>
         </div>
       </div>
     </section>
@@ -438,7 +438,7 @@ textarea{border:2px solid #252d21;box-shadow:0 0 0 1px #7c826c;border-radius:2px
     <div class="band"><h3>Closing reflection</h3><div class="display closing"><p>I'd support more government programs if I trusted the people running them.</p><div class="answer-row" id="closing-answers" role="group" aria-label="Optional closing reflection"></div><div class="note-wrap" id="closing-wrap" hidden><label for="closing-note">Optional notes</label><textarea id="closing-note" rows="3" maxlength="2000" placeholder="In your own words…"></textarea></div><p style="font-size:13px;color:#50594a;margin:12px 0 0">Optional — not part of the fingerprint.</p></div></div>
     <div class="controls"><button class="control" id="restart">Start over</button><span class="intro-meta">SIX GAUGES · NO LABELS</span></div>
   </section>
-  <footer class="footer">THE POLITICAL MIRROR &nbsp; / &nbsp; VERSION 0.5 · 53 PROPOSITIONS</footer>
+  <footer class="footer">THE POLITICAL MIRROR &nbsp; / &nbsp; VERSION 0.5.1 · 53 PROPOSITIONS</footer>
 </main>
 <script>
 "use strict";
@@ -683,7 +683,6 @@ function gaugeReading(r){return directionReading(r,r.g.left,r.g.right);}
 function scoreAxes(choices){
   const x=scoreItems(ITEMS.filter(i=>i.g==="B"),choices);
   const y=scoreItems(ITEMS.filter(i=>i.g==="A"||i.g==="C"),choices);
-  y.readable=y.readable&&["A","C"].every(g=>scoreItems(ITEMS.filter(i=>i.g===g),choices).definite>=3);
   return {x,y};
 }
 function signed(v){return v>0?"+"+v.toFixed(1):v<0?"−"+(-v).toFixed(1):"0.0";}
@@ -857,6 +856,14 @@ function renderResults(){
   renderProfile();renderRecord(true);
   editing=false;show("results","result-title");
 }
+function framingReading(a,b){
+  const followUp=" Which description felt more accurate to you?";
+  const definite=c=>c==="yes"||c==="no";
+  if(a===b)return definite(a)?"Your answer held across both descriptions.":"Your selections match; the reasons or conditions may differ.";
+  if(definite(a)&&definite(b))return "Your position reversed when the description changed."+followUp;
+  if((a==="depends"&&definite(b))||(b==="depends"&&definite(a)))return "Your answers differ — one was conditional."+followUp;
+  return "Your selections differ."+followUp;
+}
 function renderRecord(animate){
   const fp=$("fingerprint");fingerprint(fp,false,animate);
   const tally=Object.fromEntries(OPTIONS.map(o=>[o.id,0]));Object.values(responses).forEach(id=>tally[id]++);
@@ -871,7 +878,7 @@ function renderRecord(animate){
   $("framings").replaceChildren(...FRAMINGS.map(p=>{
     const card=pairCard(p,false);
     const [a,b]=p.ids.map(id=>responses[id]);
-    const text=a===b?(a==="yes"||a==="no"?"Your answer held across both descriptions.":"Your selections match; the reasons or conditions may differ."):"Your answer changed when the description changed. Which description felt more accurate to you?";
+    const text=framingReading(a,b);
     card.append(safe("p",text,"reflection"));return card;
   }));
   $("mirrors").replaceChildren(...MIRRORS.map(p=>pairCard(p,true)));
