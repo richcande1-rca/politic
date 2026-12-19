@@ -321,6 +321,24 @@ textarea{border:2px solid #252d21;box-shadow:0 0 0 1px #7c826c;border-radius:2px
  .gauge{print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .profile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.profile-area{break-inside:avoid}
 }
+/* Coordinate instrument: recessed bakelite-style grid and engraved scale. */
+.coordinate-panel{margin-bottom:17px;background:#363e2e;color:#e9e6d5;border-color:#20271c;padding:clamp(12px,2.5vw,22px);box-shadow:0 0 0 1px #8b8e75,inset 0 0 0 1px #66705a}
+.coordinate-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:clamp(15px,3vw,35px)}
+.coordinate-plot{min-width:0;max-width:520px;width:100%;margin:auto}
+#coordinate-svg{width:100%;display:block;height:auto}
+.coordinate-readout{min-width:0}
+.coordinate-readout h3,.gauges-title{font:700 clamp(19px,2.4vw,26px)/1.25 var(--mono);margin:0 0 13px;color:#f0ebda}
+.coordinate-line{padding:12px 0;border-top:1px solid #7c846c;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-items:center}
+.coordinate-line>span{font:700 12px var(--mono);color:#d6ccb2;letter-spacing:.04em}
+.coordinate-line strong{font:700 32px/1 var(--mono);color:#e9d6a3;background:#20261e;border:1px solid #808773;border-radius:3px;padding:8px 10px;min-width:90px;text-align:right}
+.coordinate-line p,.coordinate-line small{grid-column:1/-1;margin:0}
+.coordinate-line p{font-weight:650;font-size:15px}.coordinate-line small{color:#c4cbb7;font:12px/1.45 var(--mono)}
+.coordinate-status{font-size:13px;color:#d7d9c8;margin:9px 0}
+.coordinate-panel summary{font-size:13px;color:#eee9d6}
+.coordinate-panel details p{color:#d7d9c8;font-size:13px}
+.profile-overview{margin:20px 0 0;border-top:1px solid #78816a;border-bottom:0;padding:16px 2px 0}
+@media(max-width:780px){.coordinate-layout{grid-template-columns:1fr;gap:14px}.coordinate-plot{max-width:475px}.coordinate-line strong{font-size:27px}}
+@media print{.coordinate-panel{background:#fff;color:#20251c;border-color:#777;break-inside:avoid}.coordinate-readout h3,.gauges-title,.coordinate-line>span,.coordinate-line small,.coordinate-status,.coordinate-panel summary,.coordinate-panel details p{color:#20251c}.coordinate-line strong{background:white;color:#20251c}#coordinate-svg{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
@@ -334,17 +352,17 @@ textarea{border:2px solid #252d21;box-shadow:0 0 0 1px #7c826c;border-radius:2px
     <div class="display intro-display">
       <div class="eyebrow">Political beliefs and governance</div>
       <h2 id="intro-title">Examine what you believe.</h2>
-      <p>Consider 39 propositions about how we govern ourselves. Choose the response that reflects your view.</p>
-      <p>Some propositions revisit the same issue from a different perspective. At the end, examine your political profile and fingerprint, and compare related answers.</p>
+      <p>Consider 53 propositions about how we govern ourselves. Choose the response that reflects your view.</p>
+      <p>Some propositions revisit the same issue from a different perspective. At the end, see your political coordinates, six gauges and political fingerprint, and compare related answers.</p>
       <p class="fine">No correct answers. No political labels. You draw your own conclusions. Your responses stay in this browser session; nothing is sent to a server. Every proposition is open to challenge.</p>
     </div>
     <div class="screw-row bottom" aria-hidden="true"><i class="bolt"></i><i class="bolt"></i></div>
-    <div class="controls"><span class="intro-meta">39 PROPOSITIONS</span><button class="control primary" id="begin">Begin examination &nbsp; →</button></div>
+    <div class="controls"><span class="intro-meta">53 PROPOSITIONS</span><button class="control primary" id="begin">Begin examination &nbsp; →</button></div>
   </section>
   <section id="survey" class="workbench" hidden aria-labelledby="proposition">
     <div class="instrument-row">
-      <span class="counter" id="counter">01 / 39</span>
-      <div class="progress" id="meter" role="progressbar" aria-label="Propositions answered" aria-valuemin="0" aria-valuemax="39" aria-valuenow="0"><span id="progress-fill"></span></div>
+      <span class="counter" id="counter">01 / 53</span>
+      <div class="progress" id="meter" role="progressbar" aria-label="Propositions answered" aria-valuemin="0" aria-valuemax="53" aria-valuenow="0"><span id="progress-fill"></span></div>
       <span id="answered">0 answered</span>
     </div>
     <div class="mini-gauges" id="mini-gauges" aria-hidden="true"></div>
@@ -371,18 +389,35 @@ textarea{border:2px solid #252d21;box-shadow:0 0 0 1px #7c826c;border-radius:2px
   </section>
   <section id="results" class="results" hidden aria-labelledby="result-title">
     <div class="result-heading"><h2 id="result-title" tabindex="-1">Your political profile</h2><p>A reading of your political tendencies based on your own answers, not a fixed ideological identity.</p></div>
+    <section class="display coordinate-panel" aria-labelledby="coordinate-heading">
+      <div class="coordinate-layout">
+        <div class="coordinate-plot">
+          <svg id="coordinate-svg" viewBox="0 0 460 410" role="img" aria-label="Political coordinate chart"></svg>
+        </div>
+        <div class="coordinate-readout">
+          <h3 id="coordinate-heading">Your political coordinates</h3>
+          <div class="coordinate-line"><span>ECONOMY · X</span><strong id="coord-x">—</strong><p id="coord-x-reading"></p><small id="coord-x-coverage"></small></div>
+          <div class="coordinate-line"><span>GOVERNANCE · Y</span><strong id="coord-y">—</strong><p id="coord-y-reading"></p><small id="coord-y-coverage"></small></div>
+          <p id="coord-status" class="coordinate-status"></p>
+          <details><summary>How coordinates are calculated</summary><p>X uses the 10 Economy items; Y combines all 8 Authority and 4 Personal choice items with equal weight per item. Negative X = market-directed; positive X = publicly directed. Negative Y = limited authority; positive Y = extensive authority. Each Yes contributes the item's direction (+1 or −1); No contributes its opposite. Score = 10 × sum of these contributions ÷ number of Yes/No replies. At least half the axis items and at least three must have Yes/No replies; Y also needs at least three from each of its gauges. The shaded rectangle is the range of possible scores if every other response were replaced with Yes or No: 10 × (sum ± unresolved count) ÷ total items. It is not a statistical confidence interval. Other responses never become neutral votes. Exact item directions are listed under the gauges. This is a descriptive, unvalidated instrument.</p></details>
+        </div>
+      </div>
+    </section>
     <section class="display profile-panel" aria-labelledby="profile-heading">
+      <h3 id="profile-heading" class="gauges-title">Six gauges</h3>
+      <p class="live-hint">Change any answer under “Which answers moved this?” and the readings update immediately.</p>
+      <div class="profile-grid" id="profile-areas"></div>
       <div class="profile-overview">
-        <div class="eyebrow">Six gauges</div>
-        <h3 id="profile-heading">What your answers suggest</h3>
+        <h3>What your answers suggest</h3>
         <ul id="profile-summary" class="profile-summary"></ul>
         <p class="profile-method" id="profile-coverage"></p>
-        <details><summary>How the gauges are calculated</summary><p>Thirty of the propositions feed six gauges. Each gauge has statements written in both directions, so agreeing with everything does not push a needle either way. A Yes moves the needle one step toward the side that statement favors; a No moves it one step the other way. The needle shows the average. "It depends" does not move the needle; it widens the shaded band, because a conditional answer makes the reading less certain. "Not sure" and "Bad question" are left out and counted. A gauge with fewer than three Yes or No answers is not read. The remaining propositions are not scored: the mirrored pairs measure consistency, not position, and the others appear in your field notes. Tap "Which answers moved this?" under any gauge to see the exact basis. This is not a validated psychological or political scale.</p></details>
+        <details><summary>How the gauges are calculated</summary><p>36 of the 53 propositions feed six gauges. Each gauge has equal numbers of statements written in both directions. Yes contributes the item's direction (+1 or −1), No the opposite. The needle shows the sum divided by the number of Yes or No answers, on a scale of −1 to +1. “It depends”, “Not sure”, “Bad question” and unanswered items are counted separately, not scored as neutral. The shaded arc spans (sum ± unresolved count) ÷ total items, the range possible if unresolved items were answered Yes or No. At least three definite replies and at least half the gauge's items are needed for a reading. A score near zero with a broad range is uncertain, not necessarily balanced. Unscored pairs and reflections remain in the record.</p></details>
       </div>
-      <p class="live-hint">Change any answer under "Which answers moved this?" and the gauge moves with it.</p>
-      <div class="profile-grid" id="profile-areas"></div>
       <div class="profile-mirrors" id="profile-mirrors"></div>
     </section>
+    <div class="band"><h3>Wording and your answers</h3><p>Same policy, described two ways.</p><div class="pairs" id="framings"></div></div>
+    <div class="band"><h3>Mirrored propositions</h3><p>Same premise, different political sympathies. Consider what your answers have in common or what made them differ.</p><div class="pairs" id="mirrors"></div></div>
+    <div class="band"><h3>Related propositions</h3><p>Different aspects of a shared issue. Read the answers together, without treating them as a score or contradiction.</p><div class="pairs" id="relations"></div></div>
     <div class="band"><h3>Your political fingerprint</h3><p>A visual record of your selected responses, rather than an additional assessment.</p></div>
 
     <div class="results-grid">
@@ -394,18 +429,16 @@ textarea{border:2px solid #252d21;box-shadow:0 0 0 1px #7c826c;border-radius:2px
         <details><summary>What does it show?</summary><p>The pattern is based only on your selected responses. It is not a score, coordinate or proof of a unique identity. Saved fingerprints include response choices, not your written notes.</p></details>
       </div>
       <div class="display readout">
-        <h3>Response record</h3><p id="count-total">39 propositions answered</p>
+        <h3>Response record</h3><p id="count-total">53 propositions answered</p>
         <div id="counts"></div>
-        <details open><summary>How this is produced</summary><p>Each response is recorded as selected. There are no weights or ideological scores. The colored segments follow the published proposition order, regardless of the order in which you encountered them. Related items are displayed together below.</p></details>
+        <details open><summary>How this is produced</summary><p>Each response is recorded as selected. The fingerprint itself does not use weights or political scores. The colored segments follow the published proposition order, regardless of the order in which you encountered them. Related items are displayed together above.</p></details>
       </div>
     </div>
-    <div class="band"><h3>Mirrored propositions</h3><p>Same premise, different political sympathies. Consider what your answers have in common or what made them differ.</p><div class="pairs" id="mirrors"></div></div>
-    <div class="band"><h3>Related propositions</h3><p>Different aspects of a shared issue. Read the answers together, without treating them as a score or contradiction.</p><div class="pairs" id="relations"></div></div>
     <div class="band"><h3>Your field notes</h3><p>Every proposition and your response. Select Edit to revisit any item.</p><div id="ledger" class="display ledger"></div></div>
     <div class="band"><h3>Closing reflection</h3><div class="display closing"><p>I'd support more government programs if I trusted the people running them.</p><div class="answer-row" id="closing-answers" role="group" aria-label="Optional closing reflection"></div><div class="note-wrap" id="closing-wrap" hidden><label for="closing-note">Optional notes</label><textarea id="closing-note" rows="3" maxlength="2000" placeholder="In your own words…"></textarea></div><p style="font-size:13px;color:#50594a;margin:12px 0 0">Optional — not part of the fingerprint.</p></div></div>
     <div class="controls"><button class="control" id="restart">Start over</button><span class="intro-meta">SIX GAUGES · NO LABELS</span></div>
   </section>
-  <footer class="footer">THE POLITICAL MIRROR &nbsp; / &nbsp; VERSION 0.5</footer>
+  <footer class="footer">THE POLITICAL MIRROR &nbsp; / &nbsp; VERSION 0.5 · 53 PROPOSITIONS</footer>
 </main>
 <script>
 "use strict";
@@ -420,6 +453,10 @@ const ITEMS = [
 {id:"b4",g:"B",dir:-1,text:"People should keep most of what they earn, even if that leaves large differences in wealth."},
 {id:"b5",g:"B",dir:-1,text:"Charities and families, rather than government, should be the main source of help for people in need."},
 {id:"b6",g:"B",dir:-1,text:"Someone who can't afford a plane ticket is still free to travel."},
+{id:"b7",g:"B",dir:1,text:"Governments should own local water utilities."},
+{id:"b8",g:"B",dir:1,text:"Governments should set maximum prices for residential electricity."},
+{id:"b9",g:"B",dir:-1,text:"Intercity passenger rail companies should be privately owned."},
+{id:"b10",g:"B",dir:-1,text:"Landlords should be allowed to set rents for new leases without government price limits."},
 {id:"c1",g:"C",dir:1,text:"Police should be able to read a person's messages with a judge's approval."},
 {id:"c2",g:"C",dir:1,text:"Police should be able to read a person's messages without a judge's approval, if they believe it will prevent a serious crime."},
 {id:"c3",g:"C",dir:1,text:"The government should be able to store everyone's messages in case they're needed later."},
@@ -427,6 +464,7 @@ const ITEMS = [
 {id:"c5",g:"C",dir:-1,text:"People are sometimes right to break a law they believe is seriously unjust."},
 {id:"c6",g:"C",dir:-1,text:"The government should not be able to take private property for public projects, even with fair payment."},
 {id:"c7",g:"C",dir:-1,text:"Peaceful protests should not require government permission."},
+{id:"c8",g:"C",dir:-1,text:"People who continue to meet the conditions under which they were granted legal status should retain that status even if the government changes its policy."},
 {id:"d1",g:"D",dir:-1,text:"Institutions that have lasted for generations probably serve purposes we don't fully understand."},
 {id:"d2",g:"D",dir:-1,text:"Long-standing traditions should be kept unless there's a strong reason to change them."},
 {id:"d3",g:"D",dir:1,text:"When a system isn't working, it's usually better to replace it than to repair it piece by piece."},
@@ -435,15 +473,24 @@ const ITEMS = [
 {id:"e2",g:"E",dir:-1,text:"Most taxes should be collected and spent locally rather than by the national government."},
 {id:"e3",g:"E",dir:1,text:"Basic rights should be the same everywhere in the country, even where local communities disagree."},
 {id:"e4",g:"E",dir:1,text:"Minimum standards for schools should be set nationally rather than locally."},
-{id:"f1",g:"F",dir:1,text:"It's acceptable for a country to use military force to defend another country from invasion, even if it hasn't been attacked itself."},
+{id:"f1a",text:"A country should honor a treaty commitment to defend another country from invasion."},
+{id:"f1b",g:"F",dir:1,text:"A country should be willing to defend another country from invasion even when it has made no such commitment."},
 {id:"f2",g:"F",dir:1,text:"It's acceptable for a country to restrict trade with another country over how it treats its own citizens."},
 {id:"f3",g:"F",dir:1,text:"A country should help people in other countries even when it costs its own citizens something."},
 {id:"f4",g:"F",dir:-1,text:"A country should put its own citizens' interests first, even when that harms people in other countries."},
 {id:"f5",g:"F",dir:-1,text:"Countries shouldn't be bound by international agreements their voters later reject."},
+{id:"f6",g:"F",dir:-1,text:"A country should avoid entering treaties that commit its military to defending other countries."},
 {id:"m1a",text:"During a declared emergency, a leader whose policies you support should be allowed to make laws without legislative approval."},
 {id:"m1b",text:"During a declared emergency, a leader whose policies you oppose should be allowed to make laws without legislative approval."},
 {id:"m2a",text:"An employer should be allowed to dismiss an employee for supporting a lawful political cause that you support, even when it doesn't affect their work."},
 {id:"m2b",text:"An employer should be allowed to dismiss an employee for supporting a lawful political cause that you oppose, even when it doesn't affect their work."},
+{id:"m3a",text:"The government should have to show individual wrongdoing before penalizing members of a group you sympathize with."},
+{id:"m3b",text:"The government should have to show individual wrongdoing before penalizing members of a group you distrust."},
+{id:"w1a",text:"Working people should be required to contribute part of their paychecks to a government program supporting today's retirees."},
+{id:"w1b",text:"The government should deduct part of workers' paychecks to pay today's retirees."},
+{id:"w2a",text:"Taxpayers should be allowed to keep 10% of the income tax they would otherwise owe."},
+{id:"w2b",text:"The government should give up 10% of the income tax revenue it would otherwise collect from each taxpayer."},
+{id:"u6",text:"Workers doing the same job today should receive retirement and healthcare benefits comparable in value to those received by workers a generation ago."},
 {id:"u1",text:"The main purpose of punishment should be preventing future crimes."},
 {id:"u2",text:"People who commit serious crimes deserve punishment in proportion to the harm they caused."},
 {id:"u3",text:"Religious beliefs shouldn't be the basis for laws that apply to everyone."},
@@ -452,8 +499,8 @@ const ITEMS = [
 ];
 const GAUGES = [
   {id:"A",title:"Personal choice",short:"Choice",left:"Personal choice",right:"Shared rules"},
-  {id:"B",title:"Economy",short:"Economy",left:"Market outcomes",right:"Public redistribution"},
-  {id:"C",title:"Government authority",short:"Authority",left:"Limited authority",right:"Strong authority"},
+  {id:"B",title:"Economy",short:"Economy",left:"Market-directed",right:"Publicly directed"},
+  {id:"C",title:"Government authority",short:"Authority",left:"Limited authority",right:"Extensive authority"},
   {id:"D",title:"Change",short:"Change",left:"Preserve and adapt",right:"Rebuild and redesign"},
   {id:"E",title:"Who decides",short:"Who decides",left:"Local decisions",right:"National standards"},
   {id:"F",title:"Beyond our borders",short:"Borders",left:"National focus",right:"International engagement"}
@@ -467,9 +514,16 @@ const OPTIONS = [
 ];
 const MIRRORS = [
   {title:"Emergency authority",ids:["m1a","m1b"]},
-  {title:"Political expression at work",ids:["m2a","m2b"]}
+  {title:"Political expression at work",ids:["m2a","m2b"]},
+  {title:"Individual wrongdoing and group membership",ids:["m3a","m3b"]}
 ];
+const FRAMINGS = [
+  {title:"Retirement insurance",ids:["w1a","w1b"]},
+  {title:"Income-tax cuts",ids:["w2a","w2b"]}
+];
+const SEPARATED_PAIRS = [...MIRRORS,...FRAMINGS];
 const RELATIONS = [
+  {title:"Treaty commitments",ids:["f1a","f5"]},
   {title:"Law and civil disobedience",ids:["c4","c5"]},
   {title:"Local authority and rights",ids:["e1","e3"]},
   {title:"Access to private messages",ids:["c1","c2"]},
@@ -488,15 +542,15 @@ function shuffle(arr,rng=Math.random){
 }
 function makeOrder(rng=Math.random){
   const blocks=ITEMS.filter(x=>x.id!=="c2").map(x=>x.id==="c1"?["c1","c2"]:[x.id]);
-  const valid = ids => MIRRORS.every(pair=>Math.abs(ids.indexOf(pair.ids[0])-ids.indexOf(pair.ids[1]))>=10);
+  const valid = ids => SEPARATED_PAIRS.every(pair=>Math.abs(ids.indexOf(pair.ids[0])-ids.indexOf(pair.ids[1]))>=10);
   for(let attempt=0;attempt<250;attempt++){
     const ids=shuffle(blocks,rng).reduce((all,b)=>all.concat(b),[]);
     if(valid(ids))return ids;
   }
   // Guaranteed fallback with the remaining blocks randomized.
-  const excluded=new Set(MIRRORS.flatMap(p=>p.ids));
+  const excluded=new Set(SEPARATED_PAIRS.flatMap(p=>p.ids));
   const remaining=shuffle(blocks.filter(b=>!excluded.has(b[0])),rng).reduce((all,b)=>all.concat(b),[]);
-  return ["m1a","m2a",...remaining,"m1b","m2b"];
+  return [...SEPARATED_PAIRS.map(p=>p.ids[0]),...remaining,...SEPARATED_PAIRS.map(p=>p.ids[1])];
 }
 function show(screen,focusId){
   ["intro","survey","results"].forEach(id=>$(id).hidden=id!==screen);
@@ -568,13 +622,13 @@ function fingerprint(svg,includeBackground=false,animate=true){
   const title=svgEl("title");title.textContent="Political fingerprint – "+ITEMS.length+" response segments in proposition order";svg.append(title);
   // Nested ridges, divided into fixed segments. Colors encode only the selected response.
   const ridges=[
-    ["M 25 248 C 15 183 13 116 45 74 C 80 23 130 11 165 14 C 243 16 306 75 306 151 L 307 253",8],
-    ["M 45 280 L 40 176 C 40 86 94 39 164 39 C 230 39 282 91 282 155 L 283 282",7],
-    ["M 65 302 L 63 173 C 63 104 104 65 164 65 C 221 65 258 109 258 160 L 259 304",6],
-    ["M 88 319 L 87 173 C 87 118 122 90 164 90 C 206 90 234 121 234 166 L 235 320",6],
-    ["M 112 325 L 112 175 C 112 137 132 115 164 115 C 194 115 209 139 209 171 L 210 325",5],
-    ["M 136 325 L 136 174 C 136 153 147 140 164 140 C 179 140 185 153 185 171 L 185 326",4],
-    ["M 161 165 C 163 163 164 165 164 180 L 164 326",3]
+    ["M 25 248 C 15 183 13 116 45 74 C 80 23 130 11 165 14 C 243 16 306 75 306 151 L 307 253",11],
+    ["M 45 280 L 40 176 C 40 86 94 39 164 39 C 230 39 282 91 282 155 L 283 282",9],
+    ["M 65 302 L 63 173 C 63 104 104 65 164 65 C 221 65 258 109 258 160 L 259 304",9],
+    ["M 88 319 L 87 173 C 87 118 122 90 164 90 C 206 90 234 121 234 166 L 235 320",8],
+    ["M 112 325 L 112 175 C 112 137 132 115 164 115 C 194 115 209 139 209 171 L 210 325",7],
+    ["M 136 325 L 136 174 C 136 153 147 140 164 140 C 179 140 185 153 185 171 L 185 326",5],
+    ["M 161 165 C 163 163 164 165 164 180 L 164 326",4]
   ];
   let i=0;
   ridges.forEach(([d,num])=>{
@@ -604,29 +658,72 @@ function pairCard(pair,mirror){
   return card;
 }
 
-/* Gauge scoring. Yes moves one step toward the side a statement favors (dir),
-   No one step the other way. "It depends" widens the uncertainty band only.
-   "Not sure" and "Bad question" are excluded and counted. */
-function scoreGauge(g,choices){
-  const items=ITEMS.filter(x=>x.g===g.id);
+/* Descriptive equal-weight scoring; unresolved items are never votes. */
+function scoreItems(items,choices){
   let sum=0,definite=0;const tally={depends:0,unsure:0,bad:0,unanswered:0};
   items.forEach(x=>{
     const c=choices[x.id];
     if(c==="yes"){sum+=x.dir;definite++;}
     else if(c==="no"){sum-=x.dir;definite++;}
-    else if(c in tally)tally[c]++; else tally.unanswered++;
+    else if(Object.prototype.hasOwnProperty.call(tally,c))tally[c]++;else tally.unanswered++;
   });
-  const readable=definite>=3;
-  const value=definite?sum/definite:0;
-  const band=Math.min(1,tally.depends/Math.max(1,definite+tally.depends));
-  return {g,items,value,definite,tally,readable,band};
+  const n=items.length,unresolved=n-definite;
+  return {items,sum,definite,tally,readable:definite>=Math.max(3,Math.ceil(n/2)),
+    value:definite?sum/definite:null,lo:(sum-unresolved)/n,hi:(sum+unresolved)/n,unresolved};
 }
-function gaugeReading(r){
-  if(!r.readable)return "Not enough Yes or No answers to read this gauge.";
-  const v=r.value,a=Math.abs(v),side=(v>0?r.g.right:r.g.left).toLowerCase();
-  if(a<0.2)return "Balanced between the two sides.";
-  if(a<0.6)return "Leans toward "+side+".";
-  return "Strongly favors "+side+".";
+function scoreGauge(g,choices){return {g,...scoreItems(ITEMS.filter(x=>x.g===g.id),choices)};}
+function directionReading(r,left,right){
+  if(!r.readable)return "Uncertain — not enough definite answers.";
+  const v=r.value,a=Math.abs(v),side=(v>0?right:left).toLowerCase();
+  if(a<0.2)return r.lo<-.2||r.hi>.2?"Uncertain — definite answers are near the middle.":"Balanced between the two sides.";
+  const text=a<0.6?"Leans toward "+side+".":"Strongly favors "+side+".";
+  return r.lo<0&&r.hi>0?text+" Direction uncertain.":text;
+}
+function gaugeReading(r){return directionReading(r,r.g.left,r.g.right);}
+function scoreAxes(choices){
+  const x=scoreItems(ITEMS.filter(i=>i.g==="B"),choices);
+  const y=scoreItems(ITEMS.filter(i=>i.g==="A"||i.g==="C"),choices);
+  y.readable=y.readable&&["A","C"].every(g=>scoreItems(ITEMS.filter(i=>i.g===g),choices).definite>=3);
+  return {x,y};
+}
+function signed(v){return v>0?"+"+v.toFixed(1):v<0?"−"+(-v).toFixed(1):"0.0";}
+function renderCoordinates(){
+  const {x,y}=scoreAxes(responses),sv=$("coordinate-svg");
+  const title=svgEl("title");title.textContent="Economy "+(x.readable?signed(x.value*10):"uncertain")+", governance "+(y.readable?signed(y.value*10):"uncertain");
+  sv.replaceChildren(title);
+  const left=77,top=50,w=306,h=306,X=v=>left+(v+1)*w/2,Y=v=>top+(1-v)*h/2;
+  sv.append(svgEl("rect",{x:3,y:3,width:454,height:404,rx:12,fill:"#181e16",stroke:"#777b65","stroke-width":1.5}));
+  [[16,16],[444,16],[16,394],[444,394]].forEach(([cx,cy])=>{
+    sv.append(svgEl("circle",{cx,cy,r:5.5,fill:"#858a75",stroke:"#b1b39c","stroke-width":.7}),svgEl("line",{x1:cx-3,y1:cy+2,x2:cx+3,y2:cy-2,stroke:"#252d20","stroke-width":1.6}));
+  });
+  sv.append(svgEl("rect",{x:left,y:top,width:w,height:h,fill:"#242c21",stroke:"#b6bba1","stroke-width":1.25}));
+  const tx=(str,x,y,size=11,extra={})=>{const t=svgEl("text",{x,y,fill:"#e2e2ca","font-family":"monospace","font-size":size,"text-anchor":"middle",...extra});t.textContent=str;sv.append(t);};
+  for(let k=-10;k<=10;k++){
+    const v=k/10,major=k%5===0;
+    sv.append(svgEl("line",{x1:X(v),y1:top,x2:X(v),y2:top+h,stroke:k===0?"#e2e2c3":"#7d886d","stroke-width":k===0?1.5:major?.9:.4,opacity:k===0?1:major?.6:.35}));
+    sv.append(svgEl("line",{x1:left,y1:Y(v),x2:left+w,y2:Y(v),stroke:k===0?"#e2e2c3":"#7d886d","stroke-width":k===0?1.5:major?.9:.4,opacity:k===0?1:major?.6:.35}));
+    if(major){tx(k>0?"+"+k:String(k),X(v),top+h+15,10);tx(k>0?"+"+k:String(k),left-8,Y(v)+3,10,{"text-anchor":"end"});}
+  }
+  tx("EXTENSIVE AUTHORITY",230,29,13,{"font-weight":"bold"});tx("LIMITED AUTHORITY",230,392,13,{"font-weight":"bold"});
+  tx("MARKET-DIRECTED",27,203,12,{transform:"rotate(-90 27 203)","font-weight":"bold"});
+  tx("PUBLICLY DIRECTED",434,203,12,{transform:"rotate(90 434 203)","font-weight":"bold"});
+  // Range of all possible completions, not a statistical confidence ellipse.
+  if(x.readable&&y.readable){
+    const rx=X(x.lo),ry=Y(y.hi),rw=X(x.hi)-rx,rh=Y(y.lo)-ry;
+    if(x.unresolved||y.unresolved)sv.append(svgEl("rect",{x:rx-Math.max(0,2-rw)/2,y:ry-Math.max(0,2-rh)/2,width:Math.max(2,rw),height:Math.max(2,rh),fill:"#d0af72","fill-opacity":.18,stroke:"#d0af72","stroke-width":1.4,"stroke-dasharray":"4 3"}));
+    const px=X(x.value),py=Y(y.value);
+    sv.append(svgEl("circle",{cx:px,cy:py,r:9,fill:"#242c21",stroke:"#f3deb1","stroke-width":1.8}),svgEl("path",{d:"M"+(px-13)+" "+py+" H"+(px+13)+" M"+px+" "+(py-13)+" V"+(py+13),stroke:"#f3deb1","stroke-width":1.5}),svgEl("circle",{cx:px,cy:py,r:3,fill:"#f3deb1"}));
+  }else{
+    const label=svgEl("rect",{x:105,y:183,width:250,height:40,rx:3,fill:"#181e16",stroke:"#a5a98e"});sv.append(label);
+    tx("INSUFFICIENT DEFINITE ANSWERS",230,207,12,{"font-weight":"bold"});
+  }
+  sv.setAttribute("aria-label",title.textContent);
+  [["x",x,"Market-directed","Publicly directed"],["y",y,"Limited authority","Extensive authority"]].forEach(([key,r,l,h])=>{
+    $("coord-"+key).textContent=r.readable?signed(10*r.value):"—";
+    $("coord-"+key+"-reading").textContent=directionReading(r,l,h);
+    $("coord-"+key+"-coverage").textContent=r.definite+"/"+r.items.length+" definite"+(r.readable?" · possible range "+signed(r.lo*10)+" to "+signed(r.hi*10):"");
+  });
+  $("coord-status").textContent=x.readable&&y.readable?(x.unresolved||y.unresolved?"Crosshair = definite responses. Shaded area = range allowed by unresolved responses.":"All axis statements have definite answers. The crosshair is your descriptive coordinate."):"No crosshair is plotted until both axes have enough definite responses.";
 }
 const ARC_MINI=Math.PI*26;
 function buildMiniGauges(){
@@ -692,25 +789,25 @@ function setGauge(parts,r){
   parts.needle.style.display=r.readable?"":"none";
   if(r.readable){
     parts.needle.style.transform="rotate("+(r.value*135).toFixed(1)+"deg)";
-    const lo=Math.max(-1,r.value-r.band),hi=Math.min(1,r.value+r.band);
-    parts.band.setAttribute("d",r.band>0&&hi>lo?garc(lo,hi,GC.R-1):"");
+    const lo=r.lo,hi=r.hi;
+    parts.band.setAttribute("d",r.unresolved>0&&hi>lo?garc(lo,hi,GC.R-1):"");
   }else{parts.band.setAttribute("d","");parts.needle.style.transform="rotate(-135deg)";}
 }
 let gaugeUI=[];
 function gaugeNotes(r){
   const notes=["Based on "+r.definite+" of "+r.items.length+" statements."];
-  if(r.readable&&r.tally.depends>=2)notes.push("Several of your answers were conditional, so this reading is approximate.");
+  if(r.readable&&r.unresolved)notes.push("Possible range: "+signed(r.lo)+" to "+signed(r.hi)+".");
   const other=[["depends","conditional"],["unsure","unsure"],["bad","challenged"]].filter(([k])=>r.tally[k]).map(([k,l])=>r.tally[k]+" "+l);
   if(other.length)notes.push("Not scored: "+other.join(" · ")+".");
   return notes.join(" ");
 }
 function updateProfile(){
   const results=GAUGES.map(g=>scoreGauge(g,responses));
+  renderCoordinates();
   results.forEach((r,i)=>{const ui=gaugeUI[i];setGauge(ui.parts,r);ui.reading.textContent=gaugeReading(r);ui.notes.textContent=gaugeNotes(r);});
   const count=Object.fromEntries(OPTIONS.map(o=>[o.id,0]));
   ITEMS.forEach(item=>{if(Object.hasOwnProperty.call(count,responses[item.id]))count[responses[item.id]]++;});
-  const readable=results.filter(r=>r.readable).sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
-  $("profile-summary").replaceChildren(...(readable.length?readable.map(r=>safe("li",r.g.title+": "+gaugeReading(r))):[safe("li","Your answers were mostly conditional, unsure or challenged, so no gauge has enough to read. That is part of the record too.")]));
+  $("profile-summary").replaceChildren(...results.map(r=>safe("li",r.g.title+": "+gaugeReading(r))));
   $("profile-coverage").textContent=(count.yes+count.no)+" Yes or No · "+count.depends+" conditional · "+count.unsure+" unsure · "+count.bad+" challenged.";
   const mirrors=$("profile-mirrors");mirrors.replaceChildren(safe("h4","Political viewpoint and your answers"));
   MIRRORS.forEach(pair=>{
@@ -771,6 +868,12 @@ function renderRecord(animate){
     bar.style.width=(100*tally[o.id]/ITEMS.length)+"%";bar.style.backgroundColor=o.color;track.append(bar);
     row.append(safe("span",o.label),track,safe("span",String(tally[o.id]),"count-num"));$("counts").append(row);
   });
+  $("framings").replaceChildren(...FRAMINGS.map(p=>{
+    const card=pairCard(p,false);
+    const [a,b]=p.ids.map(id=>responses[id]);
+    const text=a===b?(a==="yes"||a==="no"?"Your answer held across both descriptions.":"Your selections match; the reasons or conditions may differ."):"Your answer changed when the description changed. Which description felt more accurate to you?";
+    card.append(safe("p",text,"reflection"));return card;
+  }));
   $("mirrors").replaceChildren(...MIRRORS.map(p=>pairCard(p,true)));
   $("relations").replaceChildren(...RELATIONS.map(p=>pairCard(p,false)));
   $("ledger").replaceChildren(...ITEMS.map((item,i)=>{
